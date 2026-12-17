@@ -4,7 +4,7 @@
 
 ## 兼容性与安装来源
 
-当前版本为 **0.3.0 开发版**，针对 DSH `0.2.1-rc.3` 的公开接口开发。现有文档记录了自动化测试与构建通过，但真实 GUI 交互尚未完整验收，详见[验证状态](verification.md)。
+当前版本为 **0.3.1**，针对 DSH `0.3.0-rc.2`（`0.3.x`）的公开接口开发。现有文档记录了自动化测试与构建通过，但真实 GUI 交互尚未完整验收，详见[验证状态](verification.md)。
 
 > **不要在添加插件时只填写 `dsh-whiteboard`。** npm 上有另一位作者的同名 **0.0.1** 占位包，没有声明 `dsh.bundle`，会触发「这个包没有声明组合包，无法作为插件安装」。本仓库尚未发布到 npm；包名相同不代表来源相同。
 
@@ -13,16 +13,16 @@
 在 DSH 的「设置 → 插件 → 添加插件」中填写以下**完整下载地址**，不要填写 Release 展示页、GitHub ZIP 源码下载页或裸包名：
 
 ```text
-https://github.com/Fantasy421/dsh-whiteboard/releases/download/v0.3.0/dsh-whiteboard-0.3.0.tgz
+https://github.com/Fantasy421/dsh-whiteboard/releases/download/v0.3.1/dsh-whiteboard-0.3.1.tgz
 ```
 
 如果有可用的 DSH CLI，同样可以执行：
 
 ```bash
-dsh plugin --profile desktop add https://github.com/Fantasy421/dsh-whiteboard/releases/download/v0.3.0/dsh-whiteboard-0.3.0.tgz
+dsh plugin --profile desktop add https://github.com/Fantasy421/dsh-whiteboard/releases/download/v0.3.1/dsh-whiteboard-0.3.1.tgz
 ```
 
-也可以从 [v0.3.0 Release](https://github.com/Fantasy421/dsh-whiteboard/releases/tag/v0.3.0) 的 **Assets** 下载 `dsh-whiteboard-0.3.0.tgz`，再把下载文件的绝对路径填到添加插件入口。
+也可以从 [v0.3.1 Release](https://github.com/Fantasy421/dsh-whiteboard/releases/tag/v0.3.1) 的 **Assets** 下载 `dsh-whiteboard-0.3.1.tgz`，再把下载文件的绝对路径填到添加插件入口。
 
 不要选择 GitHub 自动生成的 Source code ZIP / tar.gz：源码仓库不提交 `lib/`，直接安装源码不等于安装预构建产物。预构建包包含[包配置](../package.json)中的 `dsh.bundle.patch`、对应补丁、编译后的 host/client 和字体。
 
@@ -30,7 +30,7 @@ dsh plugin --profile desktop add https://github.com/Fantasy421/dsh-whiteboard/re
 
 ## 升级已有安装
 
-v0.3.0 预构建包包含阅读模式、多白板、线型编辑、紧凑顶部及网页嵌入误操作白屏修复。已安装旧版的用户需要重新安装新版，并刷新或重启原 DSH；仅更新源码或刷新旧包不会增加新功能。
+v0.3.1 预构建包包含阅读模式、多白板、线型编辑、紧凑顶部及网页嵌入误操作白屏修复，并将宿主依赖与 React 升级到 DSH `0.3.0-rc.2` 使用的版本。已安装旧版的用户需要重新安装新版，并刷新或重启原 DSH；仅更新源码或刷新旧包不会增加新功能。
 
 此版本并未增加网页嵌入支持。当前存储和安全策略仍不接受 iframe/网页，详见[数据与安全](data-and-safety.md)。
 
@@ -47,13 +47,13 @@ cd ~/.dsh/profiles/desktop
 cp -p package.json "package.json.whiteboard-backup.$(date +%Y%m%d-%H%M%S)"
 cp -p pnpm-lock.yaml "pnpm-lock.yaml.whiteboard-backup.$(date +%Y%m%d-%H%M%S)"
 # 替换为实际 tarball 绝对路径。DSH 专用 peer 模块由宿主提供。
-pnpm add --ignore-scripts --config.auto-install-peers=false --config.strict-peer-dependencies=false /absolute/path/to/dsh-whiteboard-0.3.0.tgz
+pnpm add --ignore-scripts --config.auto-install-peers=false --config.strict-peer-dependencies=false /absolute/path/to/dsh-whiteboard-0.3.1.tgz
 ```
 
 若 profile 原本由 npm 管理，备份其锁文件后使用：
 
 ```bash
-npm install --legacy-peer-deps --ignore-scripts /absolute/path/to/dsh-whiteboard-0.3.0.tgz
+npm install --legacy-peer-deps --ignore-scripts /absolute/path/to/dsh-whiteboard-0.3.1.tgz
 ```
 
 3. 在该 profile 的 `package.json` → `dsh.profile.bundles` 数组末尾追加 `"dsh-whiteboard"`，保留其余所有项；**不要替换整个数组**。插件自带 bundle patch，会挂载 host 和 client 两侧。
@@ -68,7 +68,7 @@ npm install --legacy-peer-deps --ignore-scripts /absolute/path/to/dsh-whiteboard
 
 ## 报错时提供什么
 
-针对 DSH `0.2.1-rc.3` 开发；其他版本如有报错，请同时提供：
+针对 DSH `0.3.0-rc.2`（`0.3.x`）开发；其他版本如有报错，请同时提供：
 
 - DSH 版本；
 - 原样安装输入，尤其是完整包来源；

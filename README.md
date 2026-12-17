@@ -37,18 +37,18 @@ AI 生成的节点和连线仍然可以选中、拖动和编辑。你先画一�
 
 ## 安装
 
-当前版本 **0.3.0**，基于 DSH `0.2.1-rc.3` 的公开插件接口开发。
+当前版本 **0.3.1**，基于 DSH `0.3.0-rc.2` 的公开插件接口开发，适用于 DSH `0.3.x`。
 
 在 DSH 插件管理器中粘贴完整安装地址：
 
 ```text
-https://github.com/Fantasy421/dsh-whiteboard/releases/download/v0.3.0/dsh-whiteboard-0.3.0.tgz
+https://github.com/Fantasy421/dsh-whiteboard/releases/download/v0.3.1/dsh-whiteboard-0.3.1.tgz
 ```
 
 或使用 CLI：
 
 ```bash
-dsh plugin --profile desktop add https://github.com/Fantasy421/dsh-whiteboard/releases/download/v0.3.0/dsh-whiteboard-0.3.0.tgz
+dsh plugin --profile desktop add https://github.com/Fantasy421/dsh-whiteboard/releases/download/v0.3.1/dsh-whiteboard-0.3.1.tgz
 ```
 
 > **请使用上面的 Release 安装包，不要只输入 `dsh-whiteboard`。** npm 上同名 `0.0.1` 是其他作者的占位包，不是本项目。仓库源码 ZIP 也不能代替预构建安装包。

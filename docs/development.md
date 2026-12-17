@@ -19,9 +19,9 @@ npm pack
 | `npm test` | `node --test test/*.test.mjs` |
 | `npm run build` | `node scripts/build.mjs` |
 | `npm run check` | `npm test && npm run build` |
-| `npm pack` | 先经 `prepack` 再次运行 `npm run check`，然后创建 `dsh-whiteboard-0.3.0.tgz` |
+| `npm pack` | 先经 `prepack` 再次运行 `npm run check`，然后创建 `dsh-whiteboard-0.3.1.tgz` |
 
-`check` 运行测试并生成插件产物。当前包版本为 `0.3.0`，针对 DSH `0.2.1-rc.3` 的公开接口开发；宿主 peer 依赖使用 `^0.2.1-rc.3`。原生编辑器为 Excalidraw `0.18.0`，构建工具为 esbuild `0.25.12`。实际依赖与导出入口以[包配置](../package.json)为准。
+`check` 运行测试并生成插件产物。当前包版本为 `0.3.1`，针对 DSH `0.3.0-rc.2` 的公开接口开发；宿主 peer 依赖使用 `^0.3.0-rc.2`，React 使用 `19.3.1`。原生编辑器为 Excalidraw `0.18.0`，构建工具为 esbuild `0.25.12`。实际依赖与导出入口以[包配置](../package.json)为准。
 
 测试与构建成功不代表当前桌面 GUI 已更新，也不等于真实浏览器验收。完整状态和待测项见[验证文档](verification.md)。
 

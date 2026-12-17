@@ -143,15 +143,25 @@ test('unsupported embed rejection breaks native onChange feedback without losing
     }), 'native componentDidUpdate -> onChange -> warning must settle before rollback microtasks; otherwise React unmounts the whiteboard');
     assert.ok(h.callbacks - callbacksBefore < 12, 'rejection must not produce unbounded synchronous native callbacks');
     assert.equal(h.unmounts, 0);
-    const queuedBeforeRepeats = pendingMicrotasks.length;
+    // React 19's act() flushes through its own queueMicrotask wrapper, so track
+    // only the repair callbacks this component schedules: the ones that reset
+    // the active tool. React's diagnostic entries stay in the queue untouched.
+    const isRepair = callback => String(callback).includes('setActiveTool');
+    const queuedRepairs = () => pendingMicrotasks.filter(isRepair);
+    const takeRepair = () => {
+      const index = pendingMicrotasks.findIndex(isRepair);
+      assert.ok(index >= 0, 'expected one queued repair');
+      return pendingMicrotasks.splice(index, 1)[0];
+    };
+    const queuedBeforeRepeats = queuedRepairs().length;
     for (let i = 0; i < 5; i++) act(() => rerender());
-    assert.equal(pendingMicrotasks.length, queuedBeforeRepeats, 'repeat native notifications before repair must not enqueue duplicate repairs');
-    assert.ok(pendingMicrotasks.length <= 1, 'one rejected placement must schedule at most one repair');
+    assert.equal(queuedRepairs().length, queuedBeforeRepeats, 'repeat native notifications before repair must not enqueue duplicate repairs');
+    assert.ok(queuedRepairs().length <= 1, 'one rejected placement must schedule at most one repair');
     const drainRepairs = () => {
       let drained = 0;
-      while (pendingMicrotasks.length) {
+      while (queuedRepairs().length) {
         assert.ok(++drained <= 4, 'rollback must not continually reschedule itself');
-        act(() => pendingMicrotasks.shift()());
+        act(() => takeRepair()());
       }
     };
     drainRepairs();
@@ -189,7 +199,7 @@ test('unsupported embed rejection breaks native onChange feedback without losing
       });
       for (let i = 0; i < 3; i++) act(() => rerender());
       assert.ok(h.callbacks - before.callbacks < 12, `${placement.name} must settle before repair`);
-      assert.equal(pendingMicrotasks.length, 1, `${placement.name} must enqueue one repair even without a rejected scene element`);
+      assert.equal(queuedRepairs().length, 1, `${placement.name} must enqueue one repair even without a rejected scene element`);
       drainRepairs();
       assert.deepEqual(h.elements, before.scene, `${placement.name} preserves supported draft`);
       assert.deepEqual(h.undo, before.undo, `${placement.name} preserves native undo entries`);
@@ -207,8 +217,8 @@ test('unsupported embed rejection breaks native onChange feedback without losing
       h.appState.newElement = h.elements.at(-1);
       rerender();
     });
-    assert.equal(pendingMicrotasks.length, 1);
-    const staleRepair = pendingMicrotasks.shift();
+    assert.equal(queuedRepairs().length, 1);
+    const staleRepair = takeRepair();
     // A tool reset is independent of the queued scene rollback. It keeps the
     // new board's initialization from itself generating another embed warning.
     h.appState.activeTool = { type: 'selection', customType: null, locked: false, lastActiveTool: null };
@@ -223,11 +233,11 @@ test('unsupported embed rejection breaks native onChange feedback without losing
     assert.equal(h.callbacks, replacementBefore.callbacks);
     assert.deepEqual(h.appState, replacementBefore.state);
     assert.equal(h.historyClears, replacementBefore.clears);
-    assert.equal(pendingMicrotasks.length, 0);
+    assert.equal(queuedRepairs().length, 0);
 
     // The old callback must not leave rejection latched for the new owner.
     act(() => { h.api.setActiveTool({ type: 'embeddable' }); });
-    assert.equal(pendingMicrotasks.length, 1, 'tool activation with NO scene elements must still be rejected');
+    assert.equal(queuedRepairs().length, 1, 'tool activation with NO scene elements must still be rejected');
     drainRepairs();
     assert.deepEqual(h.elements, []);
     assert.equal(h.appState.activeTool.type, 'selection');
@@ -236,7 +246,7 @@ test('unsupported embed rejection breaks native onChange feedback without losing
     // may synchronously close native menus; snapshot AFTER those intentional UI
     // updates so only an illicit stale repair is counted.
     act(() => { h.api.setActiveTool({ type: 'embeddable' }); });
-    assert.equal(pendingMicrotasks.length, 1);
+    assert.equal(queuedRepairs().length, 1);
     act(() => controller.abort());
     const closedBefore = { changes: h.changes.length, callbacks: h.callbacks, state: structuredClone(h.appState), clears: h.historyClears };
     drainRepairs();
